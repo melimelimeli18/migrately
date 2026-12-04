@@ -147,10 +147,10 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
               <span>
                 <Badge tone={TYPE[o.type].tone}>{TYPE[o.type].label}</Badge>
               </span>
-              <span className="t-body-s" title={o.funding.coverage.join(", ")}>
+              <span className="t-body-s" title={withIdr(o.funding.coverage.join(", "), rates)}>
                 {o.funding.amount !== null && o.funding.currency
                   ? <MoneyIdr amount={o.funding.amount} currency={o.funding.currency}>{`${money(o.funding.amount, o.funding.currency)}${o.funding.period && o.funding.period !== "total" ? ` / ${o.funding.period === "month" ? "mo" : "yr"}` : ""}`}</MoneyIdr>
-                  : o.funding.coverage.slice(0, 2).join(", ") || "—"}
+                  : withIdr(o.funding.coverage.slice(0, 2).join(", "), rates) || "—"}
               </span>
               <span className="t-body-s">
                 <span className="block">{o.deadline === "rolling" ? "Rolling" : o.deadline ? new Date(o.deadline).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "TBA"}</span>

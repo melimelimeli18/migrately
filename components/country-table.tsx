@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Idr } from "./fx";
 import type { countryRow } from "@/lib/compute";
 import { OUTLOOK } from "@/lib/compute";
 import { idr, money, pct } from "@/lib/format";
@@ -46,8 +47,8 @@ export function CountryTable({ rows, roleSlug, highlight }: { rows: Row[]; roleS
                   <span className="t-caption text-ink-3">no forecast</span>
                 )}
               </span>
-              <Cell main={money(r.gross, r.currency)} sub={r.band?.medianFromRange ? "range midpoint" : "median gross"} />
-              <Cell main={r.net ? money(r.net.netMonthly, r.currency) : "—"} sub="net after tax" />
+              <Cell main={money(r.gross, r.currency)} sub={<><IdrPrefix value={r.gross} currency={r.currency} />{r.band?.medianFromRange ? "range midpoint" : "median gross"}</>} />
+              <Cell main={r.net ? money(r.net.netMonthly, r.currency) : "—"} sub={<><IdrPrefix value={r.net?.netMonthly} currency={r.currency} />net after tax</>} />
               <Cell main={pct(r.livingShare)} sub="living cost" />
               <span>
                 <span className="t-body-s inline-flex rounded-full bg-white px-4 py-2 font-medium">
@@ -62,11 +63,22 @@ export function CountryTable({ rows, roleSlug, highlight }: { rows: Row[]; roleS
   );
 }
 
-function Cell({ main, sub }: { main: string; sub: string }) {
+function Cell({ main, sub }: { main: string; sub: React.ReactNode }) {
   return (
     <span>
       <span className="block font-medium tabular">{main}</span>
       <span className="t-caption block font-normal text-ink-2">{sub}</span>
     </span>
+  );
+}
+
+/** "≈ Rp … · " before a caption, or nothing when there is no rate */
+function IdrPrefix({ value, currency }: { value: number | null | undefined; currency: string }) {
+  if (value === null || value === undefined || currency === "IDR") return null;
+  return (
+    <>
+      <Idr value={value} currency={currency} />
+      {" · "}
+    </>
   );
 }

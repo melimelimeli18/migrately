@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FxProvider, FxText } from "@/components/fx";
+import { FxProvider, FxText, Idr } from "@/components/fx";
 import { ArrowUpRight, GraduationCap, Link2, ShieldCheck, Sparkles, Target, TrendingDown, TrendingUp, Minus, Wallet } from "lucide-react";
 import { loadAll, type AppData } from "@/lib/data";
 import { countryRow, OUTLOOK, pickRoleCountry, type Search } from "@/lib/compute";
@@ -92,7 +92,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
                 )}
                 {best.row.gross !== null && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Wallet size={14} /> Median {money(best.row.gross, best.row.currency)} / mo
+                    <Wallet size={14} /> Median {money(best.row.gross, best.row.currency)} / mo{best.row.gross !== null && best.row.currency !== "IDR" && <span className="text-ink-3">(<Idr value={best.row.gross} currency={best.row.currency} />)</span>}
                   </span>
                 )}
                 {best.row.readiness !== null && (

@@ -49,3 +49,10 @@ export function MoneyIdr({ amount, currency, children }: { amount: number; curre
     </>
   );
 }
+
+/** Just the "≈ Rp …" label for a structured amount; renders nothing for IDR or a missing rate. */
+export function Idr({ value, currency }: { value: number | null | undefined; currency: string }) {
+  const rates = useContext(Rates);
+  if (value === null || value === undefined || currency === "IDR") return null;
+  return idrLabel({ text: "", currency, low: value }, rates);
+}

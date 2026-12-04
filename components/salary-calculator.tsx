@@ -5,7 +5,7 @@ import { Info, Link2 } from "lucide-react";
 import type { CostOfLiving, CountryCode, Fx, Level, Salary, TaxRules } from "@/schemas";
 import { computeNetPay, type TaxResidency } from "@/lib/tax";
 import { livingCost, positionVsMedian, summarizeLevel, type Lifestyle } from "@/lib/salary";
-import { idr, money, pct, toIdr } from "@/lib/format";
+import { fxRates, idr, money, pct, toIdr, withIdr } from "@/lib/format";
 import { Badge, Card, CardHeader, CountryAvatar, Meter, cx } from "./ui";
 
 export interface CountryBundle {
@@ -40,6 +40,13 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
   const [offers, setOffers] = useState<Partial<Record<CountryCode, number>>>({});
 
   const b = bundles.find((x) => x.country === country)!;
+  const rates = useMemo(() => fxRates(fx), [fx]);
+  /** "≈ Rp …" for an amount in a foreign currency, from data/fx.json */
+  const rp = (v: number | null | undefined, cur: string = b.currency) => {
+    if (v === null || v === undefined || cur === "IDR") return null;
+    const x = toIdr(v, cur, fx);
+    return x === null ? null : `≈ ${idr(x)}`;
+  };
   const band = b.salary ? summarizeLevel(b.salary, level) : null;
   const offer = offers[country] ?? band?.median ?? null;
   const net = offer !== null && b.rules ? computeNetPay(b.rules, offer, { residency }) : null;
@@ -115,8 +122,9 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
               <p className="flex items-baseline gap-3">
                 <span className="t-num-xl tabular">{money(offer, b.currency)}</span>
                 <span className="text-ink-2">{offers[country] ? "your offer" : "median"}, gross / month</span>
+                {rp(offer) && <span className="t-body-s text-ink-3">{rp(offer)}</span>}
               </p>
-              <RangeBar low={band.low} median={band.median} high={band.high} you={offer} currency={b.currency} />
+              <RangeBar low={band.low} median={band.median} high={band.high} you={offer} currency={b.currency} rp={rp} />
               <div className="mt-6 grid grid-cols-3 gap-3">
                 {LEVELS.map((l) => {
                   const s = b.salary ? summarizeLevel(b.salary, l) : null;
@@ -130,7 +138,8 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                         {cap(l)} {s?.medianFromRange ? "midpoint" : "median"}
                         {s?.fromAllLevels && " · all levels"}
                       </span>
-                      <span className="font-medium tabular">{money(s?.median, b.currency)}</span>
+                      <span className="block font-medium tabular">{money(s?.median, b.currency)}</span>
+                      {rp(s?.median) && <span className="t-caption block font-normal text-ink-2">{rp(s?.median)}</span>}
                     </button>
                   );
                 })}
@@ -151,10 +160,10 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
           ) : (
             <>
               <dl className="t-body-s grid gap-3">
-                <Line k="Gross monthly" v={money(net.grossMonthly, b.currency)} />
-                <Line k={`Income tax (${net.basis.toLowerCase()})`} v={`− ${money(net.taxMonthly, b.currency)}`} red />
+                <Line k="Gross monthly" v={money(net.grossMonthly, b.currency)} idr={rp(net.grossMonthly)} />
+                <Line k={`Income tax (${net.basis.toLowerCase()})`} v={`− ${money(net.taxMonthly, b.currency)}`} idr={rp(net.taxMonthly)} red />
                 {net.contributions.map((c) => (
-                  <Line key={c.label} k={c.label} v={`− ${money(c.monthly, b.currency)}`} red />
+                  <Line key={c.label} k={c.label} v={`− ${money(c.monthly, b.currency)}`} idr={rp(c.monthly)} red />
                 ))}
                 {b.rules!.contributions
                   .filter((c) => !c.appliesToForeigners)
@@ -177,7 +186,7 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
               </div>
               <p className="t-caption mt-3 flex gap-2 font-normal text-ink-2">
                 <Info size={14} className="shrink-0 text-amber" />
-                {b.rules!.nonResident.residencyTest}
+                {withIdr(b.rules!.nonResident.residencyTest, rates)}
               </p>
             </>
           )}
@@ -218,6 +227,7 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                       <span className={cx("size-2 rounded-full", CAT_COLOR[cat])} /> {cap(cat)}
                     </p>
                     <p className="mt-1.5 font-medium tabular">{money(amt, b.currency)}</p>
+                    {rp(amt) && <p className="t-caption font-normal text-ink-3">{rp(amt)}</p>}
                     {net && <p className="t-caption font-normal text-ink-2">{pct(amt / net.netMonthly)} of net</p>}
                     <p className="t-caption mt-1 font-normal text-ink-3" title={items.map((i) => `${i.label} (${i.source.publisher})`).join("\n")}>
                       {items.map((i) => i.label).join(" · ")}
@@ -231,6 +241,7 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                     <span className="size-2 rounded-full bg-lime" /> Left over
                   </p>
                   <p className="mt-1.5 font-medium tabular">{money(leftover, b.currency)}</p>
+                  {rp(leftover) && <p className="t-caption font-normal text-ink-3">{rp(leftover)}</p>}
                   <p className="t-caption font-normal text-ink-2">{net && pct(leftover / net.netMonthly)} of net · computed</p>
                 </div>
               )}
@@ -263,8 +274,8 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                   </span>
                 </span>
                 <span>{c.outlook ? <Badge tone={c.country === country ? "outline" : (c.outlook.tone as never)}>{c.outlook.label}</Badge> : <span className="t-caption text-ink-3">—</span>}</span>
-                <Cell main={money(c.gross, c.currency)} sub={c.fromRange ? "range midpoint" : "median gross"} />
-                <Cell main={money(c.net, c.currency)} sub="net after tax" />
+                <Cell main={money(c.gross, c.currency)} sub={[rp(c.gross, c.currency), c.fromRange ? "range midpoint" : "median gross"].filter(Boolean).join(" · ")} />
+                <Cell main={money(c.net, c.currency)} sub={[rp(c.net, c.currency), "net after tax"].filter(Boolean).join(" · ")} />
                 <Cell main={pct(c.share)} sub="living cost" />
                 <span className="t-body-s inline-flex justify-self-start rounded-full bg-white px-4 py-2 font-medium">{c.leftIdr !== null ? idr(c.leftIdr) : "—"}</span>
               </button>
@@ -313,14 +324,17 @@ function Seg({ options, value, onChange, label }: { options: readonly string[]; 
   );
 }
 
-function Line({ k, v, red, muted, badge }: { k: string; v: string; red?: boolean; muted?: boolean; badge?: string }) {
+function Line({ k, v, idr, red, muted, badge }: { k: string; v: string; idr?: string | null; red?: boolean; muted?: boolean; badge?: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <dt className="flex items-center gap-2 text-ink-2">
         {k}
         {badge && <Badge tone="blue">{badge}</Badge>}
       </dt>
-      <dd className={cx("tabular", red && "text-red", muted && "text-ink-3", !red && !muted && "font-medium")}>{v}</dd>
+      <dd className={cx("tabular", red && "text-red", muted && "text-ink-3", !red && !muted && "font-medium")}>
+        {v}
+        {idr && <span className="ml-2 font-normal text-ink-3">({idr})</span>}
+      </dd>
     </div>
   );
 }
@@ -334,14 +348,14 @@ function Cell({ main, sub }: { main: string; sub: string }) {
   );
 }
 
-function RangeBar({ low, median, high, you, currency }: { low: number | null; median: number | null; high: number | null; you: number | null; currency: string }) {
+function RangeBar({ low, median, high, you, currency, rp }: { low: number | null; median: number | null; high: number | null; you: number | null; currency: string; rp: (v: number) => string | null }) {
   const vals = [low, median, high, you].filter((x): x is number => x !== null);
   if (vals.length < 2) return null;
   const min = Math.min(...vals) * 0.85;
   const max = Math.max(...vals) * 1.1;
   const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   return (
-    <div className="relative mt-12 mb-10 h-2 rounded-full bg-subtle">
+    <div className="relative mt-12 mb-14 h-2 rounded-full bg-subtle">
       {low !== null && high !== null && <div className="absolute h-2 rounded-full bg-blue-soft" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />}
       {median !== null && <div className="absolute -top-2 h-6 w-0.5 bg-inverse" style={{ left: at(median) }} />}
       {you !== null && (
@@ -353,9 +367,9 @@ function RangeBar({ low, median, high, you, currency }: { low: number | null; me
         </div>
       )}
       <div className="t-caption absolute top-5 w-full font-normal text-ink-2">
-        {low !== null && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: at(low) }}>Low · {money(low, currency)}</span>}
-        {median !== null && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: at(median) }}>Median · {money(median, currency)}</span>}
-        {high !== null && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: at(high) }}>High · {money(high, currency)}</span>}
+        {low !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(low) }}>Low · {money(low, currency)}<span className="text-ink-3">{rp(low)}</span></span>}
+        {median !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(median) }}>Median · {money(median, currency)}<span className="text-ink-3">{rp(median)}</span></span>}
+        {high !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(high) }}>High · {money(high, currency)}<span className="text-ink-3">{rp(high)}</span></span>}
       </div>
     </div>
   );
