@@ -282,6 +282,75 @@ export type Opportunity = z.infer<typeof Opportunity>;
 export const OpportunitiesFile = z.object({ generatedAt: isoDate, items: z.array(Opportunity) });
 
 /* ------------------------------------------------------------------ */
+/* Phase 2 · Mind maps (visa & PR, language)                            */
+/* ------------------------------------------------------------------ */
+
+const slug = z.string().regex(/^[a-z0-9-]+$/);
+export const MapTone = z.enum(["neutral", "lime", "red", "amber", "blue", "violet", "green"]);
+
+export const MindMapNode = z.object({
+  id: slug,
+  title: z.string().min(1),
+  /** one short line under the title, e.g. "S$5,600+/mo · COMPASS" */
+  meta: z.string(),
+  /** route = on the recommended route; option = possible; ineligible / optional = shown muted */
+  fit: z.enum(["route", "option", "ineligible", "optional"]),
+  tag: z.object({ label: z.string(), tone: MapTone }),
+  description: z.string(),
+  /** up to four key facts for the detail panel; value null when not found */
+  facts: z.array(z.object({ label: z.string(), value: z.string().nullable(), note: z.string().optional(), source: Source.nullable() })).max(4),
+  /** visa only: minimum qualifying salary. The website compares it with the role's salary data. */
+  salaryFloor: z
+    .object({ amount: z.number().positive(), currency: z.string().length(3), period: z.enum(["month", "year"]), note: z.string().optional(), source: Source })
+    .nullable()
+    .optional(),
+  /** language only: how far the user's proven level is from this node, from profile evidence */
+  progress: z.object({ label: z.string(), from: z.string(), to: z.string(), percent: z.number().min(0).max(100), basis: z.string() }).nullable().optional(),
+  requirements: z.array(
+    z.object({
+      /** stable: <country>-<kind>-<slug>, so checkbox state survives a refresh */
+      id: z.string(),
+      label: z.string(),
+      /** short tag, e.g. "From CV", "Employer", "Points test" */
+      tag: z.string(),
+      /** true when the profile already proves it; null when unknown */
+      met: z.boolean().nullable(),
+      source: Source.nullable(),
+    }),
+  ),
+  /** ids of nodes this one leads to */
+  leadsTo: z.array(slug),
+  sources: z.array(Source).min(1),
+});
+export type MindMapNode = z.infer<typeof MindMapNode>;
+
+export const MindMap = z
+  .object({
+    kind: z.enum(["visa", "language"]),
+    country: CountryCode,
+    generatedAt: isoDate,
+    /** subtitle on the root node, e.g. "Indonesian passport" */
+    rootMeta: z.string(),
+    summary: z.string(),
+    branches: z.array(z.object({ id: slug, label: z.string(), tone: MapTone, nodes: z.array(MindMapNode).min(1) })).min(1),
+    route: z.object({
+      title: z.string(),
+      summary: z.string(),
+      steps: z.array(z.object({ nodeId: slug.nullable(), title: z.string(), meta: z.string(), status: z.enum(["done", "current", "next"]) })),
+    }),
+    notes: z.array(z.string()),
+  })
+  .superRefine((m, ctx) => {
+    const ids = m.branches.flatMap((b) => b.nodes.map((n) => n.id));
+    const known = new Set(ids);
+    if (known.size !== ids.length) ctx.addIssue({ code: "custom", message: "node ids must be unique" });
+    const refs = [...m.branches.flatMap((b) => b.nodes.flatMap((n) => n.leadsTo)), ...m.route.steps.flatMap((s) => (s.nodeId ? [s.nodeId] : []))];
+    for (const r of refs) if (!known.has(r)) ctx.addIssue({ code: "custom", message: `unknown node id "${r}" in leadsTo or route` });
+  });
+export type MindMap = z.infer<typeof MindMap>;
+export type MindMapKind = MindMap["kind"];
+
+/* ------------------------------------------------------------------ */
 /* User state (written by the website)                                  */
 /* ------------------------------------------------------------------ */
 
@@ -289,6 +358,8 @@ export const UserState = z.object({
   opportunities: z.record(z.string(), z.enum(["saved", "preparing", "applied", "result"])),
   actions: z.record(z.string(), z.boolean()),
   salaryInput: z.record(z.string(), z.number()).default({}),
+  /** mind map nodes added to the master checklist, keyed <country>-<kind>-<nodeId> */
+  checklist: z.record(z.string(), z.boolean()).default({}),
 });
 export type UserState = z.infer<typeof UserState>;
 
@@ -303,5 +374,6 @@ export const fileSchemas: Array<{ pattern: RegExp; schema: z.ZodType; name: stri
   { pattern: /^profile\/me\.json$/, schema: Profile, name: "Profile" },
   { pattern: /^gap\/[a-z]{2}\/[a-z0-9-]+\.json$/, schema: Gap, name: "Gap" },
   { pattern: /^opportunities\.json$/, schema: OpportunitiesFile, name: "OpportunitiesFile" },
+  { pattern: /^mindmap\/(visa|language)\/[a-z]{2}\.json$/, schema: MindMap, name: "MindMap" },
   { pattern: /^state\/user\.json$/, schema: UserState, name: "UserState" },
 ];

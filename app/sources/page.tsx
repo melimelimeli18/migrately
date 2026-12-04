@@ -35,6 +35,7 @@ async function Sources() {
     ["FX", data.fx],
     ["Skill gap", data.gaps],
     ["Opportunities", data.opportunities],
+    ["Mind maps", data.mindmaps],
   ];
   const all = new Map<string, { s: Source; files: Set<string> }>();
   return (

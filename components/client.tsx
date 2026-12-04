@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FxText } from "./fx";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Bell, Check, Copy, Plane, Search, Terminal, User } from "lucide-react";
+import { Check, Copy, FileText, Plane, Plus, Terminal } from "lucide-react";
 import { cx } from "./ui";
 
 const NAV = [
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/salary", label: "Salary & Cost" },
   { href: "/skill-gap", label: "Skill Gap" },
   { href: "/opportunities", label: "Opportunities" },
+  { href: "/mind-maps", label: "Mind Maps" },
 ];
 
 export function TopNav() {
@@ -42,18 +43,17 @@ export function TopNav() {
           );
         })}
       </div>
-      <div className="flex items-center gap-3">
-        <Link href="/sources" className="hidden items-center gap-2 rounded-full bg-surface px-4 py-3 text-ink-3 shadow-card xl:flex">
-          <Search size={16} />
-          <span className="t-body-s w-40">Sources & data files</span>
-        </Link>
-        <span className="flex size-11 items-center justify-center rounded-full bg-surface shadow-card">
-          <Bell size={18} />
-        </span>
-        <span className="flex size-11 items-center justify-center rounded-full bg-lime">
-          <User size={18} />
-        </span>
-      </div>
+      <Link
+        href="/sources"
+        aria-label="Sources"
+        title="Sources"
+        className={cx(
+          "flex size-11 items-center justify-center rounded-full transition-colors",
+          path.startsWith("/sources") ? "bg-inverse text-lime" : "bg-lime text-ink hover:brightness-95",
+        )}
+      >
+        <FileText size={18} />
+      </Link>
     </nav>
   );
 }
@@ -86,7 +86,7 @@ export function CopyCommand({ command, dense }: { command: string; dense?: boole
 export function useUserState() {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const save = (patch: { opportunities?: Record<string, string | null>; actions?: Record<string, boolean> }) =>
+  const save = (patch: { opportunities?: Record<string, string | null>; actions?: Record<string, boolean>; checklist?: Record<string, boolean> }) =>
     start(async () => {
       await fetch("/api/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(patch) });
       router.refresh();
@@ -119,5 +119,29 @@ export function ActionCheckbox({ id, checked, label, tag }: { id: string; checke
       <span className={cx("t-body-s min-w-0 flex-1", on ? "text-ink-2 line-through decoration-ink-3" : "text-ink")}><FxText text={label} /></span>
       {tag && <span className="t-caption rounded-full bg-subtle px-2 py-0.5 font-normal text-ink-2">{on ? "Done" : tag}</span>}
     </label>
+  );
+}
+
+/** Adds a mind map node to the master checklist (data/state/user.json → checklist) */
+export function ChecklistButton({ id, added }: { id: string; added: boolean }) {
+  const { save, pending } = useUserState();
+  const [on, setOn] = useState(added);
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() => {
+        setOn(!on);
+        save({ checklist: { [id]: !on } });
+      }}
+      className={cx(
+        "inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium transition-colors",
+        on ? "bg-lime text-ink hover:brightness-95" : "bg-inverse text-white hover:bg-black",
+        pending && "opacity-60",
+      )}
+    >
+      {on ? <Check size={16} /> : <Plus size={16} />}
+      {on ? "Added to master checklist" : "Add to master checklist"}
+    </button>
   );
 }

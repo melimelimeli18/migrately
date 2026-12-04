@@ -8,6 +8,7 @@ import {
   Forecast,
   Fx,
   Gap,
+  MindMap,
   OpportunitiesFile,
   Profile,
   RolesFile,
@@ -85,6 +86,14 @@ export async function loadAll() {
     if (v && (!taxRules[v.country] || taxRules[v.country]!.incomeYear < v.incomeYear)) taxRules[v.country] = v;
   }
 
+  const mindmaps: Record<MindMap["kind"], Partial<Record<CountryCode, MindMap>>> = { visa: {}, language: {} };
+  for (const kind of ["visa", "language"] as const) {
+    for (const c of countries) {
+      const v = await readJson(`mindmap/${kind}/${c}.json`, MindMap, issues);
+      if (v) mindmaps[kind][c] = v;
+    }
+  }
+
   const [fx, profile, opportunities, state] = await Promise.all([
     readJson("fx.json", Fx, issues),
     readJson("profile/me.json", Profile, issues),
@@ -117,7 +126,8 @@ export async function loadAll() {
     profile,
     gaps,
     opportunities: opportunities?.items ?? [],
-    state: state ?? { opportunities: {}, actions: {}, salaryInput: {} },
+    mindmaps,
+    state: state ?? { opportunities: {}, actions: {}, salaryInput: {}, checklist: {} },
     issues,
     lastUpdated,
   };
