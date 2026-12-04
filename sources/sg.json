@@ -1,0 +1,230 @@
+{
+  "country": "sg",
+  "sources": [
+    {
+      "publisher": "Ministry of Manpower (MOM)",
+      "tier": "official",
+      "domains": [
+        "mom.gov.sg",
+        "stats.mom.gov.sg"
+      ],
+      "topics": [
+        "forecast",
+        "salary",
+        "work-pass"
+      ]
+    },
+    {
+      "publisher": "SkillsFuture Singapore",
+      "tier": "official",
+      "domains": [
+        "skillsfuture.gov.sg"
+      ],
+      "topics": [
+        "forecast",
+        "skills"
+      ]
+    },
+    {
+      "publisher": "Workforce Singapore (WSG)",
+      "tier": "official",
+      "domains": [
+        "wsg.gov.sg"
+      ],
+      "topics": [
+        "forecast",
+        "skills"
+      ]
+    },
+    {
+      "publisher": "Infocomm Media Development Authority (IMDA)",
+      "tier": "official",
+      "domains": [
+        "imda.gov.sg"
+      ],
+      "topics": [
+        "forecast",
+        "skills",
+        "salary"
+      ]
+    },
+    {
+      "publisher": "DesignSingapore Council",
+      "tier": "official",
+      "domains": [
+        "designsingapore.org"
+      ],
+      "topics": [
+        "forecast",
+        "skills"
+      ]
+    },
+    {
+      "publisher": "Economic Development Board (EDB)",
+      "tier": "official",
+      "domains": [
+        "edb.gov.sg"
+      ],
+      "topics": [
+        "forecast",
+        "work-pass"
+      ]
+    },
+    {
+      "publisher": "Inland Revenue Authority of Singapore (IRAS)",
+      "tier": "official",
+      "domains": [
+        "iras.gov.sg"
+      ],
+      "topics": [
+        "tax"
+      ]
+    },
+    {
+      "publisher": "Department of Statistics Singapore (SingStat)",
+      "tier": "official",
+      "domains": [
+        "singstat.gov.sg",
+        "tablebuilder.singstat.gov.sg"
+      ],
+      "topics": [
+        "cost-of-living",
+        "salary"
+      ]
+    },
+    {
+      "publisher": "Housing & Development Board (HDB)",
+      "tier": "official",
+      "domains": [
+        "hdb.gov.sg"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Urban Redevelopment Authority (URA)",
+      "tier": "official",
+      "domains": [
+        "ura.gov.sg"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Land Transport Authority / Public Transport Council",
+      "tier": "official",
+      "domains": [
+        "lta.gov.sg",
+        "ptc.gov.sg"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Energy Market Authority / SP Group",
+      "tier": "official",
+      "domains": [
+        "ema.gov.sg",
+        "spgroup.com.sg"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Monetary Authority of Singapore (MAS)",
+      "tier": "official",
+      "domains": [
+        "mas.gov.sg"
+      ],
+      "topics": [
+        "fx"
+      ]
+    },
+    {
+      "publisher": "Ministry of Education Singapore",
+      "tier": "official",
+      "domains": [
+        "moe.gov.sg"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "A*STAR",
+      "tier": "official",
+      "domains": [
+        "a-star.edu.sg"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "National University of Singapore",
+      "tier": "official",
+      "domains": [
+        "nus.edu.sg"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Nanyang Technological University",
+      "tier": "official",
+      "domains": [
+        "ntu.edu.sg"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Singapore Management University",
+      "tier": "official",
+      "domains": [
+        "smu.edu.sg"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Singapore University of Technology and Design",
+      "tier": "official",
+      "domains": [
+        "sutd.edu.sg"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Singapore Government",
+      "tier": "official",
+      "domains": [
+        "gov.sg"
+      ],
+      "topics": [
+        "forecast",
+        "work-pass"
+      ]
+    },
+    {
+      "publisher": "data.gov.sg (Singapore Government open data)",
+      "tier": "official",
+      "domains": [
+        "data.gov.sg"
+      ],
+      "topics": [
+        "salary",
+        "cost-of-living"
+      ]
+    }
+  ]
+}

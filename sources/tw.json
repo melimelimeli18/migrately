@@ -1,0 +1,227 @@
+{
+  "country": "tw",
+  "sources": [
+    {
+      "publisher": "National Development Council (國發會)",
+      "tier": "official",
+      "domains": [
+        "ndc.gov.tw"
+      ],
+      "topics": [
+        "forecast",
+        "work-pass"
+      ]
+    },
+    {
+      "publisher": "Ministry of Labor (勞動部)",
+      "tier": "official",
+      "domains": [
+        "mol.gov.tw",
+        "wda.gov.tw",
+        "statfy.mol.gov.tw"
+      ],
+      "topics": [
+        "forecast",
+        "salary"
+      ]
+    },
+    {
+      "publisher": "DGBAS (主計總處)",
+      "tier": "official",
+      "domains": [
+        "dgbas.gov.tw",
+        "stat.gov.tw",
+        "earnings.dgbas.gov.tw"
+      ],
+      "topics": [
+        "salary",
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Ministry of Finance / National Taxation Bureau",
+      "tier": "official",
+      "domains": [
+        "mof.gov.tw",
+        "dot.gov.tw",
+        "ntbt.gov.tw",
+        "ntbna.gov.tw",
+        "ntbca.gov.tw",
+        "ntbsa.gov.tw",
+        "ntbk.gov.tw",
+        "etax.nat.gov.tw"
+      ],
+      "topics": [
+        "tax"
+      ]
+    },
+    {
+      "publisher": "Bureau of Labor Insurance (勞保局)",
+      "tier": "official",
+      "domains": [
+        "bli.gov.tw"
+      ],
+      "topics": [
+        "tax"
+      ]
+    },
+    {
+      "publisher": "National Health Insurance Administration",
+      "tier": "official",
+      "domains": [
+        "nhi.gov.tw"
+      ],
+      "topics": [
+        "tax"
+      ]
+    },
+    {
+      "publisher": "Taiwan Employment Gold Card Office",
+      "tier": "official",
+      "domains": [
+        "goldcard.nat.gov.tw",
+        "taiwangoldcard.tw"
+      ],
+      "topics": [
+        "work-pass",
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Ministry of Digital Affairs",
+      "tier": "official",
+      "domains": [
+        "moda.gov.tw"
+      ],
+      "topics": [
+        "forecast"
+      ]
+    },
+    {
+      "publisher": "Ministry of Economic Affairs",
+      "tier": "official",
+      "domains": [
+        "moea.gov.tw"
+      ],
+      "topics": [
+        "forecast"
+      ]
+    },
+    {
+      "publisher": "Taiwan Design Research Institute",
+      "tier": "official",
+      "domains": [
+        "tdri.org.tw"
+      ],
+      "topics": [
+        "forecast",
+        "skills"
+      ]
+    },
+    {
+      "publisher": "Ministry of Education Taiwan",
+      "tier": "official",
+      "domains": [
+        "moe.gov.tw",
+        "edu.tw"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Study in Taiwan",
+      "tier": "official",
+      "domains": [
+        "studyintaiwan.org"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "TaiwanICDF",
+      "tier": "official",
+      "domains": [
+        "icdf.org.tw"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "Central Bank of the Republic of China (Taiwan)",
+      "tier": "official",
+      "domains": [
+        "cbc.gov.tw"
+      ],
+      "topics": [
+        "fx"
+      ]
+    },
+    {
+      "publisher": "Taipei City Government / Taipei Metro",
+      "tier": "official",
+      "domains": [
+        "gov.taipei",
+        "metro.taipei"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Ministry of the Interior (real-price registry)",
+      "tier": "official",
+      "domains": [
+        "moi.gov.tw",
+        "lvr.land.moi.gov.tw"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Taiwan Power Company",
+      "tier": "official",
+      "domains": [
+        "taipower.com.tw"
+      ],
+      "topics": [
+        "cost-of-living"
+      ]
+    },
+    {
+      "publisher": "Taipei Economic and Trade Office / MOFA missions",
+      "tier": "official",
+      "domains": [
+        "roc-taiwan.org",
+        "taiwanembassy.org"
+      ],
+      "topics": [
+        "opportunities"
+      ]
+    },
+    {
+      "publisher": "National Immigration Agency",
+      "tier": "official",
+      "domains": [
+        "immigration.gov.tw"
+      ],
+      "topics": [
+        "work-pass"
+      ]
+    },
+    {
+      "publisher": "Executive Yuan",
+      "tier": "official",
+      "domains": [
+        "ey.gov.tw"
+      ],
+      "topics": [
+        "cost-of-living",
+        "salary"
+      ]
+    }
+  ]
+}

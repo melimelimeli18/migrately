@@ -1,0 +1,8 @@
+{
+  "country": "id",
+  "sources": [
+    { "publisher": "LPDP (Kementerian Keuangan)", "tier": "official", "domains": ["lpdp.kemenkeu.go.id", "kemenkeu.go.id"], "topics": ["opportunities"] },
+    { "publisher": "Kemendikbudristek / Kemdiktisaintek", "tier": "official", "domains": ["kemdikbud.go.id", "kemdiktisaintek.go.id", "beasiswa.kemdikbud.go.id"], "topics": ["opportunities"] },
+    { "publisher": "Bank Indonesia", "tier": "official", "domains": ["bi.go.id"], "topics": ["fx"] }
+  ]
+}

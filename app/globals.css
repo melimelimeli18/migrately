@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Tokens mirror the "Migrately" variable collection in Figma */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-canvas: #ecedef;
+  --color-surface: #ffffff;
+  --color-subtle: #f4f5f6;
+  --color-inverse: #1b1c1e;
+  --color-ink: #1b1c1e;
+  --color-ink-2: #5f6368;
+  --color-ink-3: #9a9da3;
+  --color-line: #e6e7e9;
+  --color-line-strong: #d3d5d9;
+  --color-lime: #d6f23c;
+  --color-lime-soft: #f2fbcb;
+  --color-lime-ink: #4f5e00;
+  --color-red: #d9434a;
+  --color-red-soft: #fde9e9;
+  --color-amber: #b87a0b;
+  --color-amber-soft: #fcf1d8;
+  --color-blue: #2f7fdd;
+  --color-blue-soft: #e3eefc;
+  --color-violet: #6e5be3;
+  --color-violet-soft: #eeebfe;
+  --color-green: #23904f;
+  --color-green-soft: #dff3e7;
+  --color-sky: #b9dcfa;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-card: 28px;
+
+  --shadow-card: 0 1px 2px #1a1c210a, 0 12px 32px -4px #1a1c210d;
+  --shadow-float: 0 8px 24px -2px #1a1c211a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: -0.005em;
 }
+
+.t-display { font-size: 44px; line-height: 52px; letter-spacing: -0.025em; font-weight: 500; }
+.t-h-xl { font-size: 34px; line-height: 40px; letter-spacing: -0.02em; font-weight: 500; }
+.t-h-l { font-size: 24px; line-height: 30px; letter-spacing: -0.015em; font-weight: 500; }
+.t-h-m { font-size: 18px; line-height: 24px; letter-spacing: -0.01em; font-weight: 500; }
+.t-body-s { font-size: 13px; line-height: 18px; letter-spacing: 0; }
+.t-caption { font-size: 12px; line-height: 16px; letter-spacing: 0; font-weight: 500; }
+.t-num-xl { font-size: 48px; line-height: 52px; letter-spacing: -0.03em; font-weight: 500; }
+.t-num-l { font-size: 28px; line-height: 32px; letter-spacing: -0.02em; font-weight: 500; }
+
+.hero-sky {
+  background:
+    radial-gradient(120% 140% at 100% 0%, #b9dcfa 0%, #d8ebfb 35%, #ffffff 75%);
+}
+.tabular { font-variant-numeric: tabular-nums; }

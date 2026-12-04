@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code (keep project skills, ignore local settings)
+.claude
+.claude/settings.local.json
+
+# personal data: CV/portfolio files, profile, app state, gap analyses
+data
+/data/profile/
+/data/state/
+/data/gap/
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+*.log

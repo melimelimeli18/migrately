@@ -1,0 +1,20 @@
+{
+  "country": "global",
+  "note": "Publishers allowed to be marked official:true. tier=official is a government or intergovernmental body; tier=research is an established research publisher; tier=industry is a recruiter salary guide or company report (used as signals, still counted as on-whitelist).",
+  "sources": [
+    { "publisher": "World Economic Forum", "tier": "research", "domains": ["weforum.org"], "topics": ["forecast", "skills"] },
+    { "publisher": "Upwork Research Institute", "tier": "research", "domains": ["upwork.com"], "topics": ["forecast", "skills"] },
+    { "publisher": "LinkedIn Economic Graph", "tier": "research", "domains": ["economicgraph.linkedin.com", "linkedin.com"], "topics": ["forecast", "skills"] },
+    { "publisher": "McKinsey Global Institute", "tier": "research", "domains": ["mckinsey.com"], "topics": ["forecast"] },
+    { "publisher": "OECD", "tier": "official", "domains": ["oecd.org"], "topics": ["forecast", "tax"] },
+    { "publisher": "International Labour Organization", "tier": "official", "domains": ["ilo.org"], "topics": ["forecast"] },
+    { "publisher": "Figma (State of the Designer / design reports)", "tier": "research", "domains": ["figma.com"], "topics": ["forecast", "skills"] },
+    { "publisher": "Stack Overflow Developer Survey", "tier": "research", "domains": ["survey.stackoverflow.co", "stackoverflow.co"], "topics": ["skills", "salary"] },
+    { "publisher": "Hays", "tier": "industry", "domains": ["hays.com.sg", "hays.com", "hays.net.nz", "hays.com.au"], "topics": ["salary"] },
+    { "publisher": "Michael Page", "tier": "industry", "domains": ["michaelpage.com.sg", "michaelpage.com.tw", "michaelpage.com"], "topics": ["salary"] },
+    { "publisher": "Robert Walters", "tier": "industry", "domains": ["robertwalters.com.sg", "robertwalters.com.tw", "robertwalters.com"], "topics": ["salary"] },
+    { "publisher": "Morgan McKinley", "tier": "industry", "domains": ["morganmckinley.com"], "topics": ["salary"] },
+    { "publisher": "Randstad", "tier": "industry", "domains": ["randstad.com.sg", "randstad.com.tw", "randstad.com"], "topics": ["salary"] },
+    { "publisher": "Bank Indonesia (JISDOR reference rate)", "tier": "official", "domains": ["bi.go.id"], "topics": ["fx"] }
+  ]
+}
