@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
 import type { CountryCode, Opportunity } from "@/schemas";
-import { money } from "@/lib/format";
+import { money, withIdr } from "@/lib/format";
 import { useUserState } from "./client";
+import { MoneyIdr, useIdrRates } from "./fx";
 import { Badge, CountryAvatar, cx, type Tone } from "./ui";
 
 type Personal = "saved" | "preparing" | "applied" | "result";
@@ -33,6 +34,7 @@ const LEVELS = [
 
 export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[]; state: Record<string, Personal>; nowIso: string }) {
   const now = new Date(nowIso);
+  const rates = useIdrRates();
   const [country, setCountry] = useState<"all" | CountryCode>("all");
   const [type, setType] = useState<"all" | Opportunity["type"]>("all");
   const [level, setLevel] = useState<(typeof LEVELS)[number][0]>("any");
@@ -136,7 +138,7 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
                   <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:underline">
                     {o.title} <ArrowUpRight size={13} className="text-ink-3" />
                   </a>
-                  <p className="t-caption truncate font-normal text-ink-2" title={o.eligibility.join("\n")}>
+                  <p className="t-caption truncate font-normal text-ink-2" title={withIdr(o.eligibility.join("\n"), rates)}>
                     {o.provider} · {o.level.map((l) => (l === "phd" ? "PhD" : l[0].toUpperCase() + l.slice(1))).join(", ")}
                     {o.indonesiansEligible === true && " · open to Indonesians"}
                   </p>
@@ -147,7 +149,7 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
               </span>
               <span className="t-body-s" title={o.funding.coverage.join(", ")}>
                 {o.funding.amount !== null && o.funding.currency
-                  ? `${money(o.funding.amount, o.funding.currency)}${o.funding.period && o.funding.period !== "total" ? ` / ${o.funding.period === "month" ? "mo" : "yr"}` : ""}`
+                  ? <MoneyIdr amount={o.funding.amount} currency={o.funding.currency}>{`${money(o.funding.amount, o.funding.currency)}${o.funding.period && o.funding.period !== "total" ? ` / ${o.funding.period === "month" ? "mo" : "yr"}` : ""}`}</MoneyIdr>
                   : o.funding.coverage.slice(0, 2).join(", ") || "—"}
               </span>
               <span className="t-body-s">

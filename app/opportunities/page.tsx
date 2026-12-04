@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { fxRates } from "@/lib/format";
+import { FxProvider } from "@/components/fx";
 import { Bookmark, CalendarDays, Clock, FileJson, Layers } from "lucide-react";
 import { loadAll } from "@/lib/data";
 import { Badge, Card, CardHeader, Loading, PageHeader } from "@/components/ui";
@@ -28,7 +30,7 @@ async function Opportunities() {
   for (const v of Object.values(data.state.opportunities)) pipeline[v]++;
 
   return (
-    <>
+    <FxProvider rates={fxRates(data.fx)}>
       <PageHeader
         eyebrow="Module 4 · Opportunities"
         title="Opportunities"
@@ -105,7 +107,7 @@ async function Opportunities() {
           </div>
         </div>
       )}
-    </>
+    </FxProvider>
   );
 }
 

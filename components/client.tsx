@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FxText } from "./fx";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Bell, Check, Copy, Plane, Search, Terminal, User } from "lucide-react";
@@ -115,7 +116,7 @@ export function ActionCheckbox({ id, checked, label, tag }: { id: string; checke
       >
         {on && <Check size={12} strokeWidth={3} />}
       </span>
-      <span className={cx("t-body-s min-w-0 flex-1", on ? "text-ink-2 line-through decoration-ink-3" : "text-ink")}>{label}</span>
+      <span className={cx("t-body-s min-w-0 flex-1", on ? "text-ink-2 line-through decoration-ink-3" : "text-ink")}><FxText text={label} /></span>
       {tag && <span className="t-caption rounded-full bg-subtle px-2 py-0.5 font-normal text-ink-2">{on ? "Done" : tag}</span>}
     </label>
   );

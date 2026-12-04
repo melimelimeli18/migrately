@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { FxProvider, FxText } from "@/components/fx";
 import { ArrowUpRight, Award, Briefcase, FileText, FolderGit2, Globe, Upload } from "lucide-react";
 import { loadAll } from "@/lib/data";
 import { pickRoleCountry, one, type Search } from "@/lib/compute";
-import { ago } from "@/lib/format";
+import { ago, fxRates } from "@/lib/format";
 import type { Gap } from "@/schemas";
 import { Badge, Card, CardHeader, ChipLink, Loading, Meter, PageHeader, SegLink, Segmented, SourceLine, cx, type Tone } from "@/components/ui";
 import { ActionCheckbox, CopyCommand } from "@/components/client";
@@ -47,7 +48,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
   const closest = gap ? (["senior", "mid", "junior"] as const).find((l) => gap.readiness[l] >= 60) ?? "junior" : null;
 
   return (
-    <>
+    <FxProvider rates={fxRates(data.fx)}>
       <PageHeader
         eyebrow="Module 3 · Skill gap"
         title="Skill gap analysis"
@@ -144,7 +145,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
                 <p className="font-medium">
                   You are closest to {closest} level. {count("missing") + count("unproven")} gaps stand in the way.
                 </p>
-                <p className="t-body-s mt-1 text-ink-2">{gap.summary}</p>
+                <p className="t-body-s mt-1 text-ink-2"><FxText text={gap.summary} /></p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Badge tone="red">{count("missing")} missing</Badge>
                   <Badge tone="amber">{count("unproven")} claimed only</Badge>
@@ -186,7 +187,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
               {shown.map((i) => (
                 <div key={i.id} className="grid grid-cols-[1.3fr_110px_90px_1.6fr] items-start gap-3 rounded-[16px] bg-subtle px-4 py-3">
                   <div className="min-w-0">
-                    <p className="t-body-s font-medium">{i.requirement}</p>
+                    <p className="t-body-s font-medium"><FxText text={i.requirement} /></p>
                     <p className="t-caption font-normal capitalize text-ink-2">{i.category.replace("_", " ")}</p>
                     {i.source && <SourceLine source={i.source} label={i.source.publisher} />}
                   </div>
@@ -226,6 +227,6 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
           </Card>
         </div>
       )}
-    </>
+    </FxProvider>
   );
 }

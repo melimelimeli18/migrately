@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { FxProvider, FxText } from "@/components/fx";
 import { Briefcase, FileJson, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { loadAll } from "@/lib/data";
 import { CONFIDENCE, OUTLOOK, pickRoleCountry, type Search } from "@/lib/compute";
-import { shortDate } from "@/lib/format";
+import { shortDate, fxRates } from "@/lib/format";
 import { SourcesTable, uniqueSources } from "@/components/sources-table";
 import { Badge, Card, CardHeader, ChipLink, CountryAvatar, Loading, PageHeader, SegLink, Segmented, SourceLine, cx } from "@/components/ui";
 import { CopyCommand } from "@/components/client";
@@ -25,7 +26,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
   const sources = f ? uniqueSources([...f.projections.map((p) => p.source), ...f.signals.map((s) => s.source), ...f.risingSkills.map((s) => s.source)]) : [];
 
   return (
-    <>
+    <FxProvider rates={fxRates(data.fx)}>
       <PageHeader
         eyebrow="Module 1 · Job outlook"
         title="Job outlook forecast"
@@ -67,7 +68,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
               </div>
               <p className="t-body-s text-ink-2">Outlook</p>
               <p className="t-h-xl mt-1">{OUTLOOK[f.outlook].label}</p>
-              <p className="t-body-s mt-4 text-ink-2">{f.summary}</p>
+              <p className="t-body-s mt-4 text-ink-2"><FxText text={f.summary} /></p>
               <dl className="t-body-s mt-6 divide-y divide-line rounded-[16px] bg-white p-1">
                 <Row k="Confidence">
                   <Badge tone={CONFIDENCE[f.confidence].tone}>
@@ -102,7 +103,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
                           {p.horizonYear && ` · by ${p.horizonYear}`}
                         </span>
                       </p>
-                      {p.note && <p className="t-caption mt-1 font-normal text-ink-2">{p.note}</p>}
+                      {p.note && <p className="t-caption mt-1 font-normal text-ink-2"><FxText text={p.note} /></p>}
                       <SourceLine source={p.source} />
                     </div>
                   ))}
@@ -128,7 +129,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
                       {s.direction > 0 ? <TrendingUp size={15} /> : s.direction < 0 ? <TrendingDown size={15} /> : <Minus size={15} />}
                     </span>
                     <div className="min-w-0">
-                      <p className="t-body-s">{s.summary}</p>
+                      <p className="t-body-s"><FxText text={s.summary} /></p>
                       <SourceLine source={s.source} />
                     </div>
                   </li>
@@ -141,7 +142,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
                 {f.risingSkills.map((s, i) => (
                   <li key={i} className="rounded-[16px] bg-subtle p-3.5">
                     <p className="font-medium">{s.skill}</p>
-                    <p className="t-body-s text-ink-2">{s.evidence}</p>
+                    <p className="t-body-s text-ink-2"><FxText text={s.evidence} /></p>
                     <SourceLine source={s.source} />
                   </li>
                 ))}
@@ -185,7 +186,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
           </Card>
         </div>
       )}
-    </>
+    </FxProvider>
   );
 }
 

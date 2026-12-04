@@ -16,6 +16,7 @@ Read this before writing anything under `data/`.
 ## Never invent numbers
 - If a value cannot be found in a source you actually read, write `null` and a `note` explaining what is missing.
 - Do not average, extrapolate, or convert in your head and store the result as if it were sourced. Store raw figures with their period and currency; the website's TypeScript code does the maths (tax, percentages, IDR, medians).
+- In free text, write amounts in the original currency with a prefix the site can read: `S$6,000`, `NT$47,971`, `US$1,200`, `HK$`, `A$`, or a code such as `SGD 6,000`; `k`/`million` suffixes and ranges like `S$50–100k` work too. Do not add Rupiah to the text: the pages append `≈ Rp …` at render time from `fx.json` (see `parseMoneyText` in `lib/format.ts`), so refreshing `fx.json` updates every figure.
 - A salary guide range "S$5,000–7,000" is stored as two datapoints (`min`, `max`), not as a midpoint.
 
 ## Files and validation

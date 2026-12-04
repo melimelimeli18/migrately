@@ -1,8 +1,9 @@
 import { Suspense } from "react";
+import { FxProvider, FxText } from "@/components/fx";
 import { ArrowUpRight, GraduationCap, Link2, ShieldCheck, Sparkles, Target, TrendingDown, TrendingUp, Minus, Wallet } from "lucide-react";
 import { loadAll, type AppData } from "@/lib/data";
 import { countryRow, OUTLOOK, pickRoleCountry, type Search } from "@/lib/compute";
-import { ago, money, pct } from "@/lib/format";
+import { ago, money, pct, fxRates } from "@/lib/format";
 import { Badge, ButtonLink, Card, CardHeader, ChipLink, Loading, Meter, PageHeader, SourceLine, cx } from "@/components/ui";
 import { ActionCheckbox, CopyCommand } from "@/components/client";
 import { CountryTable } from "@/components/country-table";
@@ -41,7 +42,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
   const done = allActionIds.filter((id) => data.state.actions[id]).length;
 
   return (
-    <>
+    <FxProvider rates={fxRates(data.fx)}>
       <PageHeader
         title="Welcome back"
         sub={
@@ -100,7 +101,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
                   </span>
                 )}
               </div>
-              <p className="t-body-s mt-3 max-w-xl text-ink-2">{best.why}</p>
+              <p className="t-body-s mt-3 max-w-xl text-ink-2"><FxText text={best.why} /></p>
               <div className="mt-6 flex justify-end gap-3">
                 <ButtonLink href={`/forecast?role=${best.roleSlug}&country=${best.row.country}`} icon={<Link2 size={16} />}>
                   View sources
@@ -171,7 +172,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
                     <div className="min-w-0">
                       <p className="t-body-s">
                         <span className="font-medium uppercase text-ink-3">{s.country} · </span>
-                        {s.summary}
+                        <FxText text={s.summary} />
                       </p>
                       <SourceLine source={s.source} />
                     </div>
@@ -218,7 +219,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
           </section>
         </div>
       </div>
-    </>
+    </FxProvider>
   );
 }
 
