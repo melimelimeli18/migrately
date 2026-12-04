@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Info, Link2 } from "lucide-react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Info, Link2, RotateCcw } from "lucide-react";
 import type { CostOfLiving, CountryCode, Fx, Level, Salary, TaxRules } from "@/schemas";
 import { computeNetPay, type TaxResidency } from "@/lib/tax";
 import { livingCost, positionVsMedian, summarizeLevel, type Lifestyle } from "@/lib/salary";
@@ -32,12 +33,57 @@ const CAT_COLOR: Record<string, string> = {
 };
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { bundles: CountryBundle[]; initialCountry: CountryCode; roleTitle: string; fx: Fx | null }) {
-  const [country, setCountry] = useState<CountryCode>(initialCountry);
-  const [level, setLevel] = useState<Level>("mid");
-  const [lifestyle, setLifestyle] = useState<Lifestyle>("moderate");
-  const [residency, setResidency] = useState<TaxResidency>("resident");
-  const [offers, setOffers] = useState<Partial<Record<CountryCode, number>>>({});
+export interface SalaryFilters {
+  country: CountryCode;
+  level: Level;
+  lifestyle: Lifestyle;
+  residency: TaxResidency;
+}
+
+export function SalaryCalculator({
+  bundles,
+  roles,
+  roleSlug,
+  initial,
+  fx,
+}: {
+  bundles: CountryBundle[];
+  roles: { slug: string; title: string }[];
+  roleSlug: string;
+  initial: SalaryFilters;
+  fx: Fx | null;
+}) {
+  const router = useRouter();
+  const [rolePending, startRole] = useTransition();
+  // The component is not keyed by role, so these survive a role switch.
+  const [country, setCountryState] = useState<CountryCode>(initial.country);
+  const [level, setLevelState] = useState<Level>(initial.level);
+  const [lifestyle, setLifestyleState] = useState<Lifestyle>(initial.lifestyle);
+  const [residency, setResidencyState] = useState<TaxResidency>(initial.residency);
+  /** offers per role + country, so a designer offer never leaks into the engineer view */
+  const [offers, setOffers] = useState<Record<string, number | undefined>>({});
+  const offerKey = `${roleSlug}:${country}`;
+  const roleTitle = roles.find((r) => r.slug === roleSlug)?.title.split(" (")[0] ?? roleSlug;
+
+  const urlFor = (patch: Partial<SalaryFilters & { role: string }>) => {
+    const next = { role: roleSlug, country, level, lifestyle, tax: residency, ...patch, ...(patch.residency ? { tax: patch.residency } : {}) };
+    return `/salary?${new URLSearchParams({ role: next.role, country: next.country, level: next.level, lifestyle: next.lifestyle, tax: next.tax })}`;
+  };
+  // Filters that only change client maths: update the URL without a server round trip.
+  const keepInUrl = (patch: Partial<SalaryFilters>) => window.history.replaceState(null, "", urlFor(patch));
+  const setCountry = (v: CountryCode) => (setCountryState(v), keepInUrl({ country: v }));
+  const setLevel = (v: Level) => (setLevelState(v), keepInUrl({ level: v }));
+  const setLifestyle = (v: Lifestyle) => (setLifestyleState(v), keepInUrl({ lifestyle: v }));
+  const setResidency = (v: TaxResidency) => (setResidencyState(v), keepInUrl({ residency: v }));
+  const setRole = (slug: string) => startRole(() => router.replace(urlFor({ role: slug }), { scroll: false }));
+  const resetFilters = () => {
+    setCountryState(initial.country);
+    setLevelState("mid");
+    setLifestyleState("moderate");
+    setResidencyState("resident");
+    setOffers({});
+    keepInUrl({ country: initial.country, level: "mid", lifestyle: "moderate", residency: "resident" });
+  };
 
   const b = bundles.find((x) => x.country === country)!;
   const rates = useMemo(() => fxRates(fx), [fx]);
@@ -48,7 +94,7 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
     return x === null ? null : `≈ ${idr(x)}`;
   };
   const band = b.salary ? summarizeLevel(b.salary, level) : null;
-  const offer = offers[country] ?? band?.median ?? null;
+  const offer = offers[offerKey] ?? band?.median ?? null;
   const net = offer !== null && b.rules ? computeNetPay(b.rules, offer, { residency }) : null;
   const living = b.col ? livingCost(b.col, lifestyle) : null;
   const leftover = net && living ? net.netMonthly - living.total : null;
@@ -77,30 +123,73 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
 
   return (
     <div className="grid gap-6">
-      {/* controls */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Seg options={bundles.map((x) => x.country)} value={country} onChange={(v) => setCountry(v as CountryCode)} label={(v) => v.toUpperCase()} />
-        <Seg options={LEVELS} value={level} onChange={(v) => setLevel(v as Level)} label={cap} />
-        <Seg options={LIFESTYLES} value={lifestyle} onChange={(v) => setLifestyle(v as Lifestyle)} label={cap} />
-        <Seg options={["resident", "non-resident"]} value={residency} onChange={(v) => setResidency(v as TaxResidency)} label={(v) => (v === "resident" ? "Tax resident" : "Non-resident")} />
-        <label className="ml-auto flex items-center gap-2 rounded-full bg-surface py-1.5 pr-1.5 pl-4 shadow-card">
-          <span className="t-body-s text-ink-2">Your offer</span>
-          <span className="t-body-s font-medium">{b.currency}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={100}
-            value={offers[country] ?? (band?.median ? Math.round(band.median) : "")}
-            onChange={(e) => setOffers((o) => ({ ...o, [country]: e.target.value === "" ? undefined : Number(e.target.value) }))}
-            className="w-28 rounded-full bg-subtle px-3 py-2 text-right font-medium tabular outline-none focus:ring-2 focus:ring-lime"
-            aria-label="Monthly gross offer"
-          />
-          <span className="t-body-s pr-3 text-ink-2">/ mo</span>
-        </label>
-      </div>
+      {/* filters */}
+      <section className={cx("min-w-0 rounded-[24px] bg-surface p-4 shadow-card sm:rounded-[28px] sm:p-5", rolePending && "opacity-70")}>
+        <div className="grid gap-x-6 gap-y-4 md:grid-cols-2 xl:flex xl:flex-wrap xl:items-end">
+          <Filter label="Role">
+            <Seg options={roles.map((r) => r.slug)} value={roleSlug} onChange={setRole} label={(v) => roles.find((r) => r.slug === v)?.title.split(" (")[0] ?? v} />
+          </Filter>
+          <Filter label="Country">
+            <Seg options={bundles.map((x) => x.country)} value={country} onChange={(v) => setCountry(v as CountryCode)} label={(v) => bundles.find((x) => x.country === v)?.name ?? v.toUpperCase()} />
+          </Filter>
+          <Filter label="Level">
+            <Seg options={LEVELS} value={level} onChange={(v) => setLevel(v as Level)} label={cap} />
+          </Filter>
+          <Filter label="Lifestyle">
+            <Seg options={LIFESTYLES} value={lifestyle} onChange={(v) => setLifestyle(v as Lifestyle)} label={cap} />
+          </Filter>
+        </div>
 
-      <div className="grid grid-cols-[1fr_456px] gap-6">
+        <div className="mt-4 flex flex-col gap-4 border-t border-line pt-4 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-6">
+          <Filter label="Tax status">
+            <Seg options={["resident", "non-resident"]} value={residency} onChange={(v) => setResidency(v as TaxResidency)} label={(v) => (v === "resident" ? "Resident" : "Non-resident")} />
+          </Filter>
+          <Filter label={`Your offer · ${b.currency} gross / month`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 rounded-full bg-subtle py-1 pr-3 pl-1">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={100}
+                  value={offers[offerKey] ?? (band?.median ? Math.round(band.median) : "")}
+                  onChange={(e) => setOffers((o) => ({ ...o, [offerKey]: e.target.value === "" ? undefined : Number(e.target.value) }))}
+                  className="w-32 rounded-full bg-white px-3 py-2 text-right font-medium tabular outline-none focus:ring-2 focus:ring-lime"
+                  aria-label="Monthly gross offer"
+                />
+                <span className="t-body-s text-ink-2">{b.currency} / mo</span>
+              </label>
+              <div className="inline-flex items-center gap-0.5 rounded-full bg-subtle p-1">
+                {(["low", "median", "high"] as const).map((k) => {
+                  const v = band?.[k] ?? null;
+                  const active = v !== null && offer !== null && Math.round(offer) === Math.round(v);
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      disabled={v === null}
+                      onClick={() => v !== null && setOffers((o) => ({ ...o, [offerKey]: k === "median" ? undefined : Math.round(v) }))}
+                      aria-label={`${cap(k)} offer`}
+                      title={v !== null ? `${money(v, b.currency)}${rp(v) ? ` (${rp(v)})` : ""}` : "No figure for this level"}
+                      className={cx(
+                        "t-body-s rounded-full px-3.5 py-1.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                        active ? "bg-inverse text-white" : "hover:bg-white",
+                      )}
+                    >
+                      {cap(k)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Filter>
+          <button type="button" onClick={resetFilters} className="t-body-s inline-flex items-center gap-1.5 self-start rounded-full px-3 py-2 font-medium hover:bg-subtle lg:ml-auto lg:self-end">
+            <RotateCcw size={14} /> Reset filters
+          </button>
+        </div>
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_456px]">
         <Card>
           <CardHeader
             title="Salary range"
@@ -119,9 +208,9 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
             <p className="t-body-s text-ink-2">No {level} salary datapoints for {b.name}. Run /migrately-salary.</p>
           ) : (
             <>
-              <p className="flex items-baseline gap-3">
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="t-num-xl tabular">{money(offer, b.currency)}</span>
-                <span className="text-ink-2">{offers[country] ? "your offer" : "median"}, gross / month</span>
+                <span className="text-ink-2">{offers[offerKey] !== undefined ? "your offer" : "median"}, gross / month</span>
                 {rp(offer) && <span className="t-body-s text-ink-3">{rp(offer)}</span>}
               </p>
               <RangeBar low={band.low} median={band.median} high={band.high} you={offer} currency={b.currency} rp={rp} />
@@ -218,7 +307,7 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                 {leftover !== null && leftover > 0 && <div className="bg-lime" style={{ width: `${(leftover / net.netMonthly) * 100}%` }} />}
               </div>
             )}
-            <div className="grid grid-cols-7 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
               {[...living.byCategory].map(([cat, amt]) => {
                 const items = living.items.filter((i) => i.category === cat && i.amount !== null);
                 return (
@@ -253,7 +342,7 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
         )}
       </Card>
 
-      <div className="grid grid-cols-[1fr_456px] gap-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <Card>
           <CardHeader title={`Compare ${bundles.length} countries`} right={<Badge tone="outline">{cap(level)} · {lifestyle}</Badge>} />
           <div className="grid gap-2">
@@ -262,11 +351,11 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                 key={c.country}
                 onClick={() => setCountry(c.country)}
                 className={cx(
-                  "grid grid-cols-[1.4fr_1fr_1fr_1fr_0.7fr_1fr] items-center gap-3 rounded-[16px] px-4 py-3 text-left",
+                  "grid grid-cols-2 items-center gap-3 rounded-[16px] px-4 py-3 text-left sm:grid-cols-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_0.7fr_1fr]",
                   c.country === country ? "bg-lime" : "bg-subtle hover:bg-line",
                 )}
               >
-                <span className="flex items-center gap-3">
+                <span className="col-span-full flex items-center gap-3 md:col-span-1">
                   <CountryAvatar country={c.country} />
                   <span>
                     <span className="block font-medium">{c.city}</span>
@@ -277,7 +366,10 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
                 <Cell main={money(c.gross, c.currency)} sub={[rp(c.gross, c.currency), c.fromRange ? "range midpoint" : "median gross"].filter(Boolean).join(" · ")} />
                 <Cell main={money(c.net, c.currency)} sub={[rp(c.net, c.currency), "net after tax"].filter(Boolean).join(" · ")} />
                 <Cell main={pct(c.share)} sub="living cost" />
-                <span className="t-body-s inline-flex justify-self-start rounded-full bg-white px-4 py-2 font-medium">{c.leftIdr !== null ? idr(c.leftIdr) : "—"}</span>
+                <span className="flex items-center">
+                  <span className="t-body-s inline-flex rounded-full bg-white px-4 py-2 font-medium">{c.leftIdr !== null ? idr(c.leftIdr) : "—"}</span>
+                  <span className="t-caption ml-2 font-normal text-ink-2 md:hidden">left over</span>
+                </span>
               </button>
             ))}
           </div>
@@ -308,14 +400,25 @@ export function SalaryCalculator({ bundles, initialCountry, roleTitle, fx }: { b
   );
 }
 
+function Filter({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <span className="t-caption font-normal text-ink-3">{label}</span>
+      {children}
+    </div>
+  );
+}
+
 function Seg({ options, value, onChange, label }: { options: readonly string[]; value: string; onChange: (v: string) => void; label: (v: string) => string }) {
   return (
-    <div className="inline-flex items-center gap-0.5 rounded-full bg-surface p-1 shadow-card">
+    <div className="flex w-full max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-subtle p-1 [scrollbar-width:none] sm:inline-flex sm:w-auto">
       {options.map((o) => (
         <button
           key={o}
           onClick={() => onChange(o)}
-          className={cx("t-body-s rounded-full px-4 py-2 font-medium transition-colors", o === value ? "bg-inverse text-white" : "hover:bg-subtle")}
+          type="button"
+          aria-pressed={o === value}
+          className={cx("t-body-s flex-1 shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-medium transition-colors sm:flex-none", o === value ? "bg-inverse text-white" : "hover:bg-white")}
         >
           {label(o)}
         </button>
@@ -355,7 +458,7 @@ function RangeBar({ low, median, high, you, currency, rp }: { low: number | null
   const max = Math.max(...vals) * 1.1;
   const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   return (
-    <div className="relative mt-12 mb-14 h-2 rounded-full bg-subtle">
+    <div className="relative mx-6 mt-12 mb-10 h-2 sm:mx-0 sm:mb-14 rounded-full bg-subtle">
       {low !== null && high !== null && <div className="absolute h-2 rounded-full bg-blue-soft" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />}
       {median !== null && <div className="absolute -top-2 h-6 w-0.5 bg-inverse" style={{ left: at(median) }} />}
       {you !== null && (
@@ -367,9 +470,9 @@ function RangeBar({ low, median, high, you, currency, rp }: { low: number | null
         </div>
       )}
       <div className="t-caption absolute top-5 w-full font-normal text-ink-2">
-        {low !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(low) }}>Low · {money(low, currency)}<span className="text-ink-3">{rp(low)}</span></span>}
-        {median !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(median) }}>Median · {money(median, currency)}<span className="text-ink-3">{rp(median)}</span></span>}
-        {high !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(high) }}>High · {money(high, currency)}<span className="text-ink-3">{rp(high)}</span></span>}
+        {low !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(low) }}><span><span className="hidden sm:inline">Low · </span>{money(low, currency)}</span><span className="hidden text-ink-3 sm:inline">{rp(low)}</span></span>}
+        {median !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(median) }}><span><span className="hidden sm:inline">Median · </span>{money(median, currency)}</span><span className="hidden text-ink-3 sm:inline">{rp(median)}</span></span>}
+        {high !== null && <span className="absolute flex -translate-x-1/2 flex-col items-center whitespace-nowrap" style={{ left: at(high) }}><span><span className="hidden sm:inline">High · </span>{money(high, currency)}</span><span className="hidden text-ink-3 sm:inline">{rp(high)}</span></span>}
       </div>
     </div>
   );
