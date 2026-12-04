@@ -222,6 +222,16 @@
         "cost-of-living",
         "salary"
       ]
+    },
+    {
+      "publisher": "Steering Committee for the Test Of Proficiency-Huayu (SC-TOP)",
+      "tier": "official",
+      "domains": [
+        "sc-top.org.tw"
+      ],
+      "topics": [
+        "language"
+      ]
     }
   ]
 }

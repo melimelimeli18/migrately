@@ -225,6 +225,17 @@
         "salary",
         "cost-of-living"
       ]
+    },
+    {
+      "publisher": "Immigration & Checkpoints Authority (ICA)",
+      "tier": "official",
+      "domains": [
+        "ica.gov.sg"
+      ],
+      "topics": [
+        "work-pass",
+        "residency"
+      ]
     }
   ]
 }
