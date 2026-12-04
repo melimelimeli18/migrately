@@ -7,7 +7,7 @@ export const cx = (...c: Array<string | false | null | undefined>) => c.filter(B
 
 export function Card({ className, children, ...rest }: ComponentProps<"section">) {
   return (
-    <section className={cx("rounded-[28px] bg-surface p-7 shadow-card", className)} {...rest}>
+    <section className={cx("min-w-0 rounded-[24px] bg-surface p-5 shadow-card sm:rounded-[28px] sm:p-7", className)} {...rest}>
       {children}
     </section>
   );
@@ -15,12 +15,12 @@ export function Card({ className, children, ...rest }: ComponentProps<"section">
 
 export function CardHeader({ title, sub, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-4">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
         <h2 className="t-h-l">{title}</h2>
         {sub && <p className="t-body-s mt-1 text-ink-2">{sub}</p>}
       </div>
-      {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+      {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function ChipLink({ href, active, children }: { href: string; active?: bo
 }
 
 export function Segmented({ children }: { children: ReactNode }) {
-  return <div className="inline-flex items-center gap-0.5 rounded-full bg-surface p-1 shadow-card">{children}</div>;
+  return <div className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-surface p-1 shadow-card [scrollbar-width:none]">{children}</div>;
 }
 export function SegLink({ href, active, children }: { href: string; active?: boolean; children: ReactNode }) {
   return (
@@ -102,7 +102,7 @@ export function SegLink({ href, active, children }: { href: string; active?: boo
       href={href}
       scroll={false}
       className={cx(
-        "t-body-s rounded-full px-4 py-2 font-medium transition-colors",
+        "t-body-s shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-medium transition-colors",
         active ? "bg-inverse text-white" : "text-ink hover:bg-subtle",
       )}
     >
@@ -135,10 +135,10 @@ export function SourceLine({ source, label }: { source: Source; label?: string }
       href={source.url}
       target="_blank"
       rel="noreferrer"
-      className="t-caption mt-1 inline-flex items-center gap-1 font-normal text-ink-3 hover:text-ink-2"
+      className="t-caption mt-1 inline-flex max-w-full items-center gap-1 font-normal text-ink-3 hover:text-ink-2"
       title={source.title}
     >
-      <Link2 size={12} />
+      <Link2 size={12} className="shrink-0" />
       <span className="truncate">{label ?? `${source.publisher} · ${source.title}`}</span>
     </a>
   );
@@ -164,13 +164,13 @@ export function PageHeader({
   right?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-6">
-      <div className="min-w-0">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8 sm:gap-6">
+      <div className="min-w-0 max-w-full">
         {eyebrow && <p className="t-caption mb-3 font-normal uppercase tracking-wide text-ink-2">{eyebrow}</p>}
         <h1 className="t-display">{title}</h1>
         {sub && <p className="t-body-s mt-2 text-ink-2">{sub}</p>}
       </div>
-      {right && <div className="flex flex-wrap items-center gap-3">{right}</div>}
+      {right && <div className="flex max-w-full flex-wrap items-center gap-2 sm:gap-3">{right}</div>}
     </header>
   );
 }

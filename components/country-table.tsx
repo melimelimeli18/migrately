@@ -11,7 +11,7 @@ export function CountryTable({ rows, roleSlug, highlight }: { rows: Row[]; roleS
   const best = highlight ?? [...rows].filter((r) => r.leftoverIdr !== null).sort((a, b) => b.leftoverIdr! - a.leftoverIdr!)[0]?.country;
   return (
     <div>
-      <div className="t-caption grid grid-cols-[1.4fr_1fr_1fr_1fr_0.7fr_1fr] gap-3 px-4 pb-2 font-normal text-ink-3">
+      <div className="t-caption hidden grid-cols-[1.4fr_1fr_1fr_1fr_0.7fr_1fr] gap-3 px-4 pb-2 font-normal text-ink-3 md:grid">
         <span className="pl-12">Location</span>
         <span>Outlook</span>
         <span>Gross / mo</span>
@@ -27,11 +27,11 @@ export function CountryTable({ rows, roleSlug, highlight }: { rows: Row[]; roleS
               key={r.country}
               href={`/salary?role=${roleSlug}&country=${r.country}`}
               className={cx(
-                "grid grid-cols-[1.4fr_1fr_1fr_1fr_0.7fr_1fr] items-center gap-3 rounded-[16px] px-4 py-3 transition-colors",
+                "grid grid-cols-2 items-center gap-3 rounded-[16px] px-4 py-3 transition-colors sm:grid-cols-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_0.7fr_1fr]",
                 active ? "bg-lime" : "bg-subtle hover:bg-line",
               )}
             >
-              <span className="flex items-center gap-3">
+              <span className="col-span-full flex items-center gap-3 md:col-span-1">
                 <CountryAvatar country={r.country} />
                 <span>
                   <span className="block font-medium">{r.info.city}</span>
@@ -54,6 +54,7 @@ export function CountryTable({ rows, roleSlug, highlight }: { rows: Row[]; roleS
                 <span className="t-body-s inline-flex rounded-full bg-white px-4 py-2 font-medium">
                   {r.leftoverIdr !== null ? idr(r.leftoverIdr) : "—"}
                 </span>
+                <span className="t-caption ml-2 font-normal text-ink-2 md:hidden">left over</span>
               </span>
             </Link>
           );

@@ -42,7 +42,7 @@ async function Opportunities() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-4 gap-5">
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
         <Stat icon={<Layers size={18} />} n={items.length} unit="tracked" label="Programs in your local list" />
         <Stat icon={<CalendarDays size={18} />} n={open.length} unit="open" label="Accepting applications now" />
         <Stat icon={<Clock size={18} />} n={closing.filter((c) => c.d! <= 30).length} unit="closing" label="Deadline within 30 days" badge={closing.some((c) => c.d! <= 30) ? <Badge tone="red">Act now</Badge> : undefined} />
@@ -57,7 +57,7 @@ async function Opportunities() {
           </div>
         </Card>
       ) : (
-        <div className="grid grid-cols-[1fr_400px] items-start gap-6">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
           <OpportunityBoard items={items} state={data.state.opportunities} nowIso={now.toISOString()} />
           <div className="grid gap-6">
             <Card>
@@ -99,7 +99,7 @@ async function Opportunities() {
               </div>
               <p className="t-caption mt-3 font-normal text-ink-3">Set a status from the “My status” column. Saved to data/state/user.json.</p>
             </Card>
-            <section className="hero-sky rounded-[28px] p-6 shadow-card">
+            <section className="hero-sky min-w-0 rounded-[24px] p-5 shadow-card sm:rounded-[28px] sm:p-6">
               <h2 className="t-h-m mb-3">Find more programs</h2>
               <CopyCommand command="/migrately-opportunities all scholarship" />
               <p className="t-caption mt-3 font-normal text-ink-2">New entries are merged by URL. Expired ones are kept and marked as expired.</p>

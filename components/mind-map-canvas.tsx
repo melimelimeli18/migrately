@@ -38,6 +38,7 @@ const GROUP_GAP = 28;
 const PAD_Y = 48;
 const MIN_H = 700;
 const ZOOM = { min: 0.5, max: 1.6, step: 0.1 };
+const CONTENT_W = LEAF_X + LEAF_W + 32;
 
 export const DOT: Record<Tone, string> = {
   neutral: "bg-ink-3",
@@ -116,8 +117,31 @@ export function MindMapCanvas({
   const drag = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null);
   const justDragged = useRef(false);
 
-  const zoomBy = (d: number) => setView((v) => ({ ...v, s: Math.min(ZOOM.max, Math.max(ZOOM.min, Math.round((v.s + d) * 10) / 10)) }));
-  const reset = () => setView({ x: 0, y: 0, s: 1 });
+  // Scale the whole map down to the viewport width (phones, narrow columns) until the user pans or zooms.
+  const [fit, setFit] = useState(1);
+  const fitRef = useRef(1);
+  const touched = useRef(false);
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const f = Math.min(1, Math.max(0.3, (e.contentRect.width - 8) / CONTENT_W));
+      fitRef.current = f;
+      setFit(f);
+      if (!touched.current) setView({ x: 0, y: 0, s: f });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const zoomBy = (d: number) => {
+    touched.current = true;
+    setView((v) => ({ ...v, s: Math.min(ZOOM.max, Math.max(Math.min(ZOOM.min, fitRef.current), Math.round((v.s + d) * 10) / 10)) }));
+  };
+  const reset = () => {
+    touched.current = false;
+    setView({ x: 0, y: 0, s: fitRef.current });
+  };
 
   // Ctrl/⌘ + wheel zooms; a plain wheel keeps scrolling the page
   useEffect(() => {
@@ -145,7 +169,10 @@ export function MindMapCanvas({
       d.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
-    if (d.moved) setView((v) => ({ ...v, x: d.x + dx, y: d.y + dy }));
+    if (d.moved) {
+      touched.current = true;
+      setView((v) => ({ ...v, x: d.x + dx, y: d.y + dy }));
+    }
   };
   const onPointerUp = () => {
     justDragged.current = !!drag.current?.moved;
@@ -173,13 +200,13 @@ export function MindMapCanvas({
   });
 
   return (
-    <section className="flex min-w-0 flex-col gap-5 rounded-[28px] bg-surface p-7 shadow-card">
-      <div className="flex items-start justify-between gap-4">
+    <section className="flex min-w-0 flex-col gap-5 rounded-[24px] bg-surface p-5 shadow-card sm:rounded-[28px] sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h2 className="t-h-l">{title}</h2>
           <p className="t-body-s mt-1 text-ink-2">{sub}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge>{badge}</Badge>
           <button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-medium hover:bg-subtle">
             <RefreshCw size={16} /> Reset view
@@ -189,8 +216,8 @@ export function MindMapCanvas({
 
       <div
         ref={viewport}
-        className="relative flex-1 cursor-grab touch-none overflow-hidden rounded-[22px] bg-subtle select-none active:cursor-grabbing"
-        style={{ minHeight: height }}
+        className="relative flex-1 cursor-grab touch-pan-y overflow-hidden sm:touch-none rounded-[22px] bg-subtle select-none active:cursor-grabbing"
+        style={{ minHeight: Math.max(320, height * fit) }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

@@ -73,10 +73,10 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
   };
 
   return (
-    <section className={cx("rounded-[28px] bg-surface p-7 shadow-card", pending && "opacity-90")}>
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
+    <section className={cx("min-w-0 rounded-[24px] bg-surface p-5 shadow-card sm:rounded-[28px] sm:p-7", pending && "opacity-90")}>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="t-h-l">All programs</h2>
             <Badge tone="green">Official sources only</Badge>
           </div>
@@ -84,8 +84,8 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
             {shown.length} of {items.length} shown{activeFilters.length ? ` · ${activeFilters.join(" · ")}` : ""}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <label className="flex w-64 items-center gap-2 rounded-full border border-line px-3.5 py-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <label className="flex min-w-0 flex-1 items-center sm:w-64 sm:flex-none gap-2 rounded-full border border-line px-3.5 py-2">
             <Search size={16} className="text-ink-3" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search programs or providers" className="t-body-s w-full outline-none placeholder:text-ink-3" />
           </label>
@@ -119,7 +119,7 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
         </FilterRow>
       </div>
 
-      <div className="t-caption grid grid-cols-[2fr_120px_1.2fr_120px_130px] gap-3 px-4 pb-2 font-normal text-ink-3">
+      <div className="t-caption hidden grid-cols-[2fr_120px_1.2fr_120px_130px] gap-3 px-4 pb-2 font-normal text-ink-3 md:grid">
         <span className="pl-12">Program</span>
         <span>Type</span>
         <span>Funding</span>
@@ -131,8 +131,8 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
           const d = days(o);
           const mine = state[o.id];
           return (
-            <div key={o.id} className="grid grid-cols-[2fr_120px_1.2fr_120px_130px] items-center gap-3 rounded-[16px] bg-subtle px-4 py-3">
-              <div className="flex min-w-0 items-center gap-3">
+            <div key={o.id} className="grid grid-cols-2 items-center gap-3 rounded-[16px] bg-subtle px-4 py-3 md:grid-cols-[2fr_120px_1.2fr_120px_130px]">
+              <div className="col-span-full flex min-w-0 items-center gap-3 md:col-span-1">
                 <CountryAvatar country={o.country} />
                 <div className="min-w-0">
                   <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:underline">
@@ -187,8 +187,8 @@ export function OpportunityBoard({ items, state, nowIso }: { items: Opportunity[
 
 function FilterRow({ label, border, children }: { label: string; border?: boolean; children: React.ReactNode }) {
   return (
-    <div className={cx("flex items-center gap-4 py-2.5", border && "border-b border-line")}>
-      <span className="t-body-s w-[72px] shrink-0 font-medium text-ink-2">{label}</span>
+    <div className={cx("flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-4", border && "border-b border-line")}>
+      <span className="t-body-s shrink-0 font-medium text-ink-2 sm:w-[72px]">{label}</span>
       <div className="flex flex-1 flex-wrap items-center gap-1.5">{children}</div>
     </div>
   );

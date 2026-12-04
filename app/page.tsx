@@ -69,11 +69,11 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
         </div>
       )}
 
-      <div className="grid grid-cols-[1fr_456px] gap-6">
-        <div className="grid min-w-0 gap-6">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="grid min-w-0 content-start gap-6">
           {best ? (
-            <section className="hero-sky relative overflow-hidden rounded-[28px] p-8 shadow-card">
-              <div className="mb-6 flex items-center justify-between">
+            <section className="hero-sky relative overflow-hidden rounded-[24px] p-5 shadow-card sm:rounded-[28px] sm:p-8">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
                 <Badge tone="outline" className="bg-white/80">
                   <Sparkles size={12} /> Best match right now
                 </Badge>
@@ -84,14 +84,14 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
               <h2 className="t-h-xl">
                 {best.roleTitle} → {best.row.info.name}
               </h2>
-              <div className="t-body-s mt-3 flex flex-wrap gap-5 text-ink-2">
+              <div className="t-body-s mt-3 flex flex-wrap gap-x-5 gap-y-2 text-ink-2">
                 {best.row.forecast && (
                   <span className="inline-flex items-center gap-1.5">
                     <TrendingUp size={14} /> {OUTLOOK[best.row.forecast.outlook].label}
                   </span>
                 )}
                 {best.row.gross !== null && (
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
                     <Wallet size={14} /> Median {money(best.row.gross, best.row.currency)} / mo{best.row.gross !== null && best.row.currency !== "IDR" && <span className="text-ink-3">(<Idr value={best.row.gross} currency={best.row.currency} />)</span>}
                   </span>
                 )}
@@ -102,7 +102,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
                 )}
               </div>
               <p className="t-body-s mt-3 max-w-xl text-ink-2"><FxText text={best.why} /></p>
-              <div className="mt-6 flex justify-end gap-3">
+              <div className="mt-6 flex flex-wrap justify-end gap-3">
                 <ButtonLink href={`/forecast?role=${best.roleSlug}&country=${best.row.country}`} icon={<Link2 size={16} />}>
                   View sources
                 </ButtonLink>
@@ -115,7 +115,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
             <EmptyHero />
           )}
 
-          <div className="grid grid-cols-3 gap-5">
+          <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
             <StatCard
               icon={<Wallet size={18} />}
               value={best?.row.livingShare != null ? Math.round(best.row.livingShare * 100) : null}
@@ -141,7 +141,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
             <CardHeader
               title="Country comparison"
               right={
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {data.roles.map((r) => (
                     <ChipLink key={r.slug} href={`/?role=${r.slug}`} active={r.slug === roleSlug}>
                       {r.title.split(" (")[0]}
@@ -209,7 +209,7 @@ async function Overview({ searchParams }: { searchParams: Promise<Search> }) {
             )}
           </Card>
 
-          <section className="hero-sky rounded-[28px] p-6 shadow-card">
+          <section className="hero-sky min-w-0 rounded-[24px] p-5 shadow-card sm:rounded-[28px] sm:p-6">
             <div className="mb-3 flex flex-wrap gap-2">
               <Badge tone="outline" className="bg-white font-mono">/migrately-forecast</Badge>
               <Badge tone="outline" className="bg-white font-mono">/migrately-opportunities</Badge>
@@ -265,8 +265,8 @@ function countOfficialSources(data: AppData) {
 
 function StatCard({ icon, value, unit, label, badge }: { icon: React.ReactNode; value: number | null; unit: string; label: string; badge?: React.ReactNode }) {
   return (
-    <Card className="p-6">
-      <div className="mb-6 flex items-center justify-between">
+    <Card className="sm:p-6">
+      <div className="mb-4 flex sm:mb-6 items-center justify-between">
         <span className="flex size-10 items-center justify-center rounded-full bg-subtle">{icon}</span>
         {badge}
       </div>
@@ -294,7 +294,7 @@ function SignalIcon({ direction }: { direction: -1 | 0 | 1 }) {
 
 function EmptyHero() {
   return (
-    <section className="hero-sky rounded-[28px] p-8 shadow-card">
+    <section className="hero-sky rounded-[24px] p-5 shadow-card sm:rounded-[28px] sm:p-8">
       <h2 className="t-h-xl">No analysis yet</h2>
       <p className="t-body-s mt-2 max-w-lg text-ink-2">
         Run the commands in Claude Code. They write JSON into data/, which this page reads on every refresh.

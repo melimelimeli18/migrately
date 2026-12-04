@@ -160,7 +160,7 @@ function MapBody({
 
   return (
     <>
-      <div className="grid grid-cols-[minmax(0,1fr)_388px] gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_388px]">
         <MindMapCanvas
           title={`${info.name} · ${KIND[kind].map}`}
           sub="Click any node to see requirements, timelines and sources."
@@ -230,7 +230,7 @@ function MapBody({
 
           <div className="mt-auto flex flex-col items-center gap-2 pt-1">
             <ChecklistButton key={checklistId} id={checklistId} added={!!data.state.checklist[checklistId]} />
-            <div className="flex flex-col items-center">
+            <div className="flex max-w-full flex-col items-center">
               <SourceLine source={sel.sources[0]} label={`${sel.sources[0].publisher} · ${sel.sources[0].title}`} />
               {sel.sources.length > 1 && <span className="t-caption font-normal text-ink-3">+{sel.sources.length - 1} more on the Sources page</span>}
             </div>
@@ -240,7 +240,7 @@ function MapBody({
 
       <Card className="mt-6">
         <CardHeader title={map.route.title} sub={<FxText text={map.route.summary} />} />
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
           {map.route.steps.map((s, i) => {
             const body = (
               <span className="flex items-center gap-2.5">
@@ -269,7 +269,7 @@ function MapBody({
                 ) : (
                   <span className="shrink-0">{body}</span>
                 )}
-                {i < map.route.steps.length - 1 && <span className={cx("h-0.5 min-w-6 flex-1 rounded-full", s.status === "done" ? "bg-green" : "bg-line-strong")} />}
+                {i < map.route.steps.length - 1 && <span className={cx("ml-[17px] h-4 w-0.5 rounded-full xl:ml-0 xl:h-0.5 xl:w-auto xl:min-w-6 xl:flex-1", s.status === "done" ? "bg-green" : "bg-line-strong")} />}
               </div>
             );
           })}

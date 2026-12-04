@@ -59,6 +59,22 @@ body {
 .t-num-xl { font-size: 48px; line-height: 52px; letter-spacing: -0.03em; font-weight: 500; }
 .t-num-l { font-size: 28px; line-height: 32px; letter-spacing: -0.02em; font-weight: 500; }
 
+/* Phones: scale the large type down so headings and figures don't overflow */
+@media (max-width: 639px) {
+  .t-display { font-size: 32px; line-height: 38px; }
+  .t-h-xl { font-size: 26px; line-height: 32px; }
+  .t-h-l { font-size: 20px; line-height: 26px; }
+  .t-num-xl { font-size: 36px; line-height: 40px; }
+  .t-num-l { font-size: 24px; line-height: 28px; }
+}
+
+/* Grid items default to min-width:auto, so one long unbreakable line (a
+   truncated source link, a command) stretches the whole column. Let them shrink;
+   utilities still override this because it sits in the base layer. */
+@layer base {
+  .grid > * { min-width: 0; }
+}
+
 .hero-sky {
   background:
     radial-gradient(120% 140% at 100% 0%, #b9dcfa 0%, #d8ebfb 35%, #ffffff 75%);

@@ -55,7 +55,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
         sub={`Your CV, GitHub and portfolio compared with what ${roleName} roles in ${country.toUpperCase()} ask for.`}
         right={
           <>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {data.roles.map((r) => (
                 <ChipLink key={r.slug} href={q({ role: r.slug })} active={r.slug === roleSlug}>
                   <Briefcase size={14} /> {r.title.split(" (")[0]}
@@ -73,7 +73,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
         }
       />
 
-      <div className="grid grid-cols-[400px_1fr] gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Your knowledge base" right={p && <Badge>{p.inputs.length} sources</Badge>} />
           {p ? (
@@ -110,8 +110,8 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
           )}
         </Card>
 
-        <section className="hero-sky rounded-[28px] p-7 shadow-card">
-          <div className="mb-5 flex items-start justify-between">
+        <section className="hero-sky min-w-0 rounded-[24px] p-5 shadow-card sm:rounded-[28px] sm:p-7">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="t-h-l">Readiness by level</h2>
               <p className="t-body-s mt-1 text-ink-2">Share of high-demand requirements you can already prove.</p>
@@ -120,7 +120,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
           </div>
           {gap ? (
             <>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
                 {(["junior", "mid", "senior"] as const).map((l) => {
                   const v = gap.readiness[l];
                   const tone = v >= 75 ? "green" : v >= 50 ? "lime" : "amber";
@@ -163,7 +163,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
       </div>
 
       {gap && (
-        <div className="mt-6 grid grid-cols-[1fr_400px] gap-6">
+        <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
           <Card>
             <CardHeader
               title="Gaps & evidence"
@@ -177,7 +177,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
                 </div>
               }
             />
-            <div className="t-caption grid grid-cols-[1.3fr_110px_90px_1.6fr] gap-3 px-4 pb-2 font-normal text-ink-3">
+            <div className="t-caption hidden grid-cols-[1.3fr_110px_90px_1.6fr] gap-3 px-4 pb-2 font-normal text-ink-3 md:grid">
               <span>Requirement</span>
               <span>Status</span>
               <span>Demand</span>
@@ -185,8 +185,8 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
             </div>
             <div className="grid gap-1.5">
               {shown.map((i) => (
-                <div key={i.id} className="grid grid-cols-[1.3fr_110px_90px_1.6fr] items-start gap-3 rounded-[16px] bg-subtle px-4 py-3">
-                  <div className="min-w-0">
+                <div key={i.id} className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-2 rounded-[16px] bg-subtle px-4 py-3 md:grid-cols-[1.3fr_110px_90px_1.6fr]">
+                  <div className="col-span-full min-w-0 md:col-span-1">
                     <p className="t-body-s font-medium"><FxText text={i.requirement} /></p>
                     <p className="t-caption font-normal capitalize text-ink-2">{i.category.replace("_", " ")}</p>
                     {i.source && <SourceLine source={i.source} label={i.source.publisher} />}
@@ -195,7 +195,7 @@ async function SkillGap({ searchParams }: { searchParams: Promise<Search> }) {
                     <Badge tone={STATUS[i.status].tone}>{STATUS[i.status].label}</Badge>
                   </span>
                   <span className="t-body-s capitalize text-ink-2">{i.demand}</span>
-                  <p className="t-body-s flex gap-1.5">
+                  <p className="t-body-s col-span-full flex gap-1.5 md:col-span-1">
                     <ArrowUpRight size={14} className="mt-0.5 shrink-0" />
                     <span>
                       {i.action}

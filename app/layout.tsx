@@ -15,7 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="min-h-dvh">
-        <div className="mx-auto max-w-[1440px] px-10 pt-8 pb-16">
+        <div className="mx-auto max-w-[1440px] px-4 pt-4 pb-16 sm:px-6 sm:pt-6 lg:px-10 lg:pt-8">
           <TopNav />
           {children}
         </div>

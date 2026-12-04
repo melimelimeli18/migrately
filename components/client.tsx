@@ -19,14 +19,14 @@ const NAV = [
 export function TopNav() {
   const path = usePathname();
   return (
-    <nav className="mb-8 flex items-center justify-between gap-6">
+    <nav className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:mb-8">
       <Link href="/" className="flex items-center gap-2.5">
         <span className="flex size-10 items-center justify-center rounded-[12px] bg-inverse text-lime">
           <Plane size={20} />
         </span>
         <span className="text-[24px] font-medium tracking-tight">migrately</span>
       </Link>
-      <div className="flex items-center gap-0.5 rounded-full bg-surface p-1.5 shadow-card">
+      <div className="order-last flex w-full items-center gap-0.5 overflow-x-auto rounded-full bg-surface p-1.5 shadow-card [scrollbar-width:none] lg:order-none lg:w-auto">
         {NAV.map((n) => {
           const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
           return (
@@ -34,7 +34,7 @@ export function TopNav() {
               key={n.href}
               href={n.href}
               className={cx(
-                "rounded-full px-5 py-2.5 font-medium transition-colors",
+                "shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 font-medium transition-colors xl:px-5",
                 active ? "bg-inverse text-white" : "text-ink hover:bg-subtle",
               )}
             >
@@ -61,11 +61,11 @@ export function TopNav() {
 export function CopyCommand({ command, dense }: { command: string; dense?: boolean }) {
   const [done, setDone] = useState(false);
   return (
-    <div className={cx("flex items-center gap-3 rounded-full bg-surface shadow-card", dense ? "p-1.5 pl-1.5" : "p-2")}>
+    <div className={cx("flex min-w-0 max-w-full items-center gap-3 rounded-[22px] bg-surface shadow-card sm:rounded-full", dense ? "p-1.5 pl-1.5" : "p-2")}>
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime">
         <Terminal size={16} />
       </span>
-      <code className="t-body-s min-w-0 flex-1 truncate font-mono">{command}</code>
+      <code className="t-body-s min-w-0 flex-1 font-mono break-all sm:truncate sm:break-normal" title={command}>{command}</code>
       <button
         type="button"
         onClick={async () => {

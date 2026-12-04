@@ -33,7 +33,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
         sub="Aggregated from official projections and established research only. Every number links to its source."
         right={
           <>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {data.roles.map((r) => (
                 <ChipLink key={r.slug} href={q({ role: r.slug })} active={r.slug === roleSlug}>
                   <Briefcase size={14} /> {r.title.split(" (")[0]}
@@ -60,8 +60,8 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
         </Card>
       ) : (
         <div className="grid gap-6">
-          <div className="grid grid-cols-[400px_1fr] gap-6">
-            <section className="hero-sky rounded-[28px] p-7 shadow-card">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)]">
+            <section className="hero-sky min-w-0 rounded-[24px] p-5 shadow-card sm:rounded-[28px] sm:p-7">
               <div className="mb-6 flex items-center gap-2">
                 <CountryAvatar country={country} size={32} />
                 <span className="font-medium">{data.roles.find((r) => r.slug === roleSlug)?.title.split(" (")[0]}</span>
@@ -92,7 +92,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
             <Card>
               <CardHeader title="Projections" sub="Numbers exactly as published. Migrately does not extrapolate between them." />
               {f.projections.length ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {f.projections.map((p, i) => (
                     <div key={i} className="rounded-[16px] bg-subtle p-4">
                       <p className="t-body-s text-ink-2">{p.metric}</p>
@@ -114,7 +114,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
             </Card>
           </div>
 
-          <div className="grid grid-cols-[1fr_400px] gap-6">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
             <Card>
               <CardHeader title="What drives the outlook" right={<Badge>{f.signals.length} signals</Badge>} />
               <ul className="divide-y divide-line">
@@ -152,7 +152,7 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
 
           <section>
             <h2 className="t-h-l mb-4">Compare countries</h2>
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {data.countries.map((c) => {
                 const cf = data.forecasts[c]?.[roleSlug];
                 const active = c === country;
@@ -177,8 +177,8 @@ async function Forecast({ searchParams }: { searchParams: Promise<Search> }) {
             <CardHeader
               title="Sources used"
               right={
-                <Badge tone="outline" className="font-mono">
-                  <FileJson size={12} /> data/forecast/{country}/{roleSlug}.json
+                <Badge tone="outline" className="max-w-full truncate font-mono">
+                  <FileJson size={12} className="shrink-0" /> data/forecast/{country}/{roleSlug}.json
                 </Badge>
               }
             />
