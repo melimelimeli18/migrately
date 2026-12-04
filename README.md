@@ -35,6 +35,13 @@
 └────────────────────────────────┘
 ```
 
+### Mode jalan: local-first
+- **Semua jalan di laptop kamu.** Engine riset adalah **Claude Code dengan login pribadi kamu + plugin Firecrawl (free tier)**. Tidak ada server, database, atau API key Anthropic.
+- **Website hanya membaca `data/`.** Next.js tidak pernah memanggil Firecrawl atau Claude, jadi membuka website tidak memakai kredit apa pun. Biaya hanya muncul saat kamu menjalankan `/migrately-*`.
+- **Refresh dilakukan manual** dari terminal Claude Code. Website hanya menyediakan tombol *copy refresh command*.
+- **Kredit Firecrawl terbatas** (free tier). Setiap command mengecek umur data dulu dan tidak riset ulang file yang masih segar. Aturan hemat kredit dan jadwal refresh ada di [`docs/data-rules.md`](docs/data-rules.md#firecrawl-credit-budget).
+- **Bukan untuk dipakai orang lain.** Kalau suatu saat di-deploy, cukup sebagai build read-only dari `data/`. Menjalankan command dari website untuk user lain butuh API key Anthropic dengan billing sendiri, dan itu di luar scope.
+
 **Aturan wajib di setiap command:**
 - Setiap angka/klaim punya `source: { url, title, publisher, publishedAt, retrievedAt }`
 - Sumber diprioritaskan dari **whitelist resmi** (`sources/<country>.json`). Sumber di luar whitelist ditandai `official: false`
@@ -214,6 +221,7 @@ Tabel dengan filter (negara, tipe, jenjang, open/upcoming), urut deadline terdek
 4. **Skill Gap**: report + action checklist
 5. **Opportunities**: tabel + status
 6. **Sources**: semua sumber yang dipakai, tanggal ambil, label official/non-official
+7. **Mind Maps** *(Fase 2)*: dua sub-halaman, **Visa & PR** dan **Language**, berupa peta root negara → kategori → opsi, dengan rute yang paling cocok di-highlight, panel detail (syarat, durasi, sumber), dan strip rute di bawah. Desain: frame `06a` dan `06b` di file Figma Migrately
 
 ---
 
@@ -226,7 +234,7 @@ Tabel dengan filter (negara, tipe, jenjang, open/upcoming), urut deadline terdek
 | **M2** | `/migrately-forecast` + halaman forecast & overview matrix |
 | **M3** | `/migrately-profile` + `/migrately-gap` + action checklist |
 | **M4** | `/migrately-opportunities` + tabel & status |
-| Fase 2 | Visa/PR mindmap, language mindmap, master checklist, (opsional) tombol run via Agent SDK |
+| Fase 2 | Visa/PR mindmap, language mindmap (masing-masing dengan skill riset sendiri, tetap local-first lewat Firecrawl), master checklist |
 
 Salary saya taruh di M1 karena tax engine-nya kode murni, bisa dites, dan menjadi fondasi overview. Kalau kamu lebih ingin forecast duluan, urutan M1 dan M2 bisa ditukar.
 
@@ -242,5 +250,5 @@ Salary saya taruh di M1 karena tax engine-nya kode murni, bisa dites, dan menjad
 **Pertanyaan:**
 1. **Role awal** apa saja yang mau dianalisis dulu? (misal Data Engineer, Software Engineer, ...)
 2. **Bahasa UI**: Indonesia, Inggris, atau campur?
-3. **Plugin Firecrawl** sudah ter-install di Claude Code dan `FIRECRAWL_API_KEY` sudah di-set?
+3. ~~**Plugin Firecrawl** sudah ter-install di Claude Code?~~ Sudah. Dipakai dengan free tier sebagai engine riset lokal.
 4. Beasiswa juga dicari untuk **jenjang tertentu saja** (misal S2/S3), atau semua jenjang?
